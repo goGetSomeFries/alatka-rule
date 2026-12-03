@@ -3,10 +3,10 @@ package com.alatka.rule.core.support.aviator.function;
 import com.alatka.rule.core.support.InnerConstant;
 import com.googlecode.aviator.runtime.function.AbstractFunction;
 import com.googlecode.aviator.runtime.type.AviatorBoolean;
-import com.googlecode.aviator.runtime.type.AviatorNil;
 import com.googlecode.aviator.runtime.type.AviatorObject;
 
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * aviatorScript 结束规则判断函数
@@ -20,8 +20,10 @@ public class ExitFunction extends AbstractFunction {
         if (!(arg1 instanceof AviatorBoolean)) {
             throw new IllegalArgumentException("Argument must be boolean");
         }
-        env.put(InnerConstant.META_EXIT_FLAG, ((AviatorBoolean) arg1).getBooleanValue());
-        return AviatorNil.NIL;
+        AtomicBoolean atomic = (AtomicBoolean) env.get(InnerConstant.META_EXIT_FLAG);
+        AviatorBoolean aviatorBoolean = (AviatorBoolean) arg1;
+        atomic.set(aviatorBoolean.getBooleanValue());
+        return aviatorBoolean;
     }
 
     @Override

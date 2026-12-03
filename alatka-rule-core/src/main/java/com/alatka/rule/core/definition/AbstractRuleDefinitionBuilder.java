@@ -323,7 +323,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     private RuleUnitDefinition buildRuleUnitDefinition(Map<String, Object> map) {
         List<Map<String, Object>> units = this.doBuildRuleUnitDefinitions(map);
         if (units.isEmpty()) {
-            throw new IllegalArgumentException("must contain at least one unit");
+            throw new IllegalArgumentException("must contain at least one rule unit");
         }
 
         List<Map<String, Object>> list = new ArrayList<>(units);
@@ -338,7 +338,11 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
                 .peek(ruleUnitDefinition -> AviatorEvaluator.validate(ruleUnitDefinition.getExpression()))
                 .peek(ruleUnitDefinition -> ruleUnitDefinition.setNext(reference.get()))
                 .forEach(reference::set);
-        return reference.get();
+        RuleUnitDefinition ruleUnitDefinition = reference.get();
+        if (ruleUnitDefinition == null) {
+            throw new IllegalArgumentException("must contain at least one enabled rule unit");
+        }
+        return ruleUnitDefinition;
     }
 
     /**

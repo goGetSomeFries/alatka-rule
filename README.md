@@ -47,9 +47,11 @@
 | 2.9.1-jdk17  | 1.54.1-jdk17-1.55.0-jdk17 | 1.54.1-jdk17-1.55.0-jdk17 |
 | 2.9.0-jdk17  | 1.54.0-jdk17              | 1.54.0-jdk17              |
 
-`alatka-rule`、`alatka-dependencies`、`alatka`相关制品已上传至阿里云仓库，如需下载可进行如下配置： :point_right: [maven引入相关依赖](https://gitee.com/asuka2001/alatka-rule/wikis/%E4%B8%89%E3%80%81%E5%9F%BA%E7%A1%80%E4%BB%8B%E7%BB%8D/1%E3%80%81maven%E5%9D%90%E6%A0%87%E5%BC%95%E5%85%A5)
+`alatka-rule`、`alatka-dependencies`、`alatka`相关制品已上传至阿里云仓库，如需下载可进行如下配置：[ :point_right: maven引入相关依赖](https://gitee.com/asuka2001/alatka-rule/wikis/%E4%B8%89%E3%80%81%E5%9F%BA%E7%A1%80%E4%BB%8B%E7%BB%8D/1%E3%80%81maven%E5%9D%90%E6%A0%87%E5%BC%95%E5%85%A5)
 
 ### [ :point_right: 访问wiki查看更多教程](https://gitee.com/asuka2001/alatka-rule/wikis)
+
+### [ :point_right: 点击我一键快速试用](https://gitee.com/asuka2001/alatka-rule/wikis/%E4%B8%80%E3%80%81%E4%B8%80%E9%94%AE%E8%AF%95%E7%94%A8)
 
 ### github地址
 

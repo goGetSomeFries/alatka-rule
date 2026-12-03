@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 规则引擎
@@ -79,7 +80,7 @@ public class RuleEngine {
 
         // 初始化元数据
         paramContext.put(InnerConstant.META_HIT_RESULT, result);
-        paramContext.put(InnerConstant.META_EXIT_FLAG, false);
+        paramContext.put(InnerConstant.META_EXIT_FLAG, new AtomicBoolean(false));
 
         List<RuleDefinition> ruleDefinitions = definitionContext.getRuleDefinitions(ruleGroupName);
         RuleDefinition theOne = null;
@@ -110,7 +111,8 @@ public class RuleEngine {
                     }
                     break;
                 case customize:
-                    if ((boolean) paramContext.get(InnerConstant.META_EXIT_FLAG)) {
+                    AtomicBoolean metaExitFlag = (AtomicBoolean) paramContext.get(InnerConstant.META_EXIT_FLAG);
+                    if (metaExitFlag.get()) {
                         break outerLoop;
                     }
                     break;

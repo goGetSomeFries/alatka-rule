@@ -89,12 +89,12 @@ public class RuleGroupDefinitionContextTest {
     void test07() throws NoSuchFieldException, IllegalAccessException {
         RuleGroupDefinitionContext definitionContext = RuleGroupDefinitionContext.getInstance(true);
         ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        Map<String, Object> map1 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionContext.class.getDeclaredField("globalScopeData"), definitionContext);
+        Map<String, Object> map1 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionContext.class.getDeclaredField("globalScopeDataMap"), definitionContext);
         Assertions.assertEquals(0, map1.size());
 
         definitionContext.getGlobalScopeData("3");
 
-        Map<String, Object> map2 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionContext.class.getDeclaredField("globalScopeData"), definitionContext);
+        Map<String, Object> map2 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionContext.class.getDeclaredField("globalScopeDataMap"), definitionContext);
         Assertions.assertEquals(1, map2.size());
     }
 

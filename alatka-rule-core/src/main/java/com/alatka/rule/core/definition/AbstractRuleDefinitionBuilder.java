@@ -39,7 +39,9 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     public void build(String... ruleGroups) {
         try {
             lock.lock();
-            this.doBuild(ruleGroups);
+            RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance();
+            RuleGroupDefinitionSnapshot snapshot = this.doBuild(ruleGroups);
+            context.setSnapshot(snapshot);
             this.logger.info("********* 规则配置build完成 *********");
         } finally {
             lock.unlock();
@@ -50,7 +52,9 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     public void refresh(String... ruleGroups) {
         try {
             lock.lock();
-            this.doBuild(ruleGroups);
+            RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance();
+            RuleGroupDefinitionSnapshot snapshot = this.doBuild(ruleGroups);
+            context.setSnapshot(snapshot);
             this.logger.info("********* 规则配置refresh完成 *********");
         } finally {
             lock.unlock();
@@ -61,16 +65,15 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     public void fallback() {
         try {
             lock.lock();
-            RuleGroupDefinitionContext.toggle();
+            RuleGroupDefinitionContext.getInstance().toggle();
             this.logger.info("********* 规则配置回退上一版本 *********");
         } finally {
             lock.unlock();
         }
     }
 
-    private void doBuild(String... ruleGroups) {
-        RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance(false);
-        context.reset();
+    private RuleGroupDefinitionSnapshot doBuild(String... ruleGroups) {
+        RuleGroupDefinitionSnapshot snapshot = new RuleGroupDefinitionSnapshot();
 
         this.getSources().stream()
                 .peek(this::preProcess)
@@ -82,7 +85,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
                 .peek(ruleGroupDefinition -> {
                     // 规则入参预处理
                     List<RuleParamDefinition> ruleParamDefinitions = this.buildRuleParamDefinitions(ruleGroupDefinition);
-                    context.initRuleParamDefinitions(ruleGroupDefinition, ruleParamDefinitions);
+                    snapshot.initRuleParamDefinitions(ruleGroupDefinition, ruleParamDefinitions);
                 })
                 .peek(ruleGroupDefinition -> {
                     // 黑白名单
@@ -92,7 +95,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
                 .forEach(ruleGroupDefinition -> {
                     // 规则集合
                     List<RuleDefinition> ruleDefinitions = this.buildRuleDefinitions(ruleGroupDefinition);
-                    context.initRuleDefinitions(ruleGroupDefinition, ruleDefinitions);
+                    snapshot.initRuleDefinitions(ruleGroupDefinition, ruleDefinitions);
                 });
         this.postProcess();
 
@@ -101,7 +104,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
             this.mapping = null;
         }
 
-        RuleGroupDefinitionContext.toggle();
+        return snapshot;
     }
 
     /**

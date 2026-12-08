@@ -81,6 +81,7 @@ public class AlatkaRuleAutoConfiguration {
 
     @Configuration
     @ConditionalOnClass(RedisTemplate.class)
+    @ConditionalOnMissingBean(RedisExternalDataSource.class)
     public static class RedisExternalDataSourceAutoConfiguration {
 
         @Bean

@@ -5,7 +5,6 @@ import com.alatka.rule.core.datasource.ExternalDataSource;
 import com.alatka.rule.core.datasource.ExternalDataSourceFactory;
 import com.alatka.rule.core.support.InnerConstant;
 import com.alatka.rule.core.util.JsonUtil;
-import com.googlecode.aviator.AviatorEvaluator;
 import com.googlecode.aviator.AviatorEvaluatorInstance;
 import com.googlecode.aviator.Expression;
 import com.googlecode.aviator.utils.Utils;
@@ -17,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 规则引擎
@@ -33,8 +33,8 @@ public class RuleEngine {
      * @return {@link AviatorEvaluatorInstance}
      */
     public AviatorEvaluatorInstance getAviatorEvaluatorInstance() {
-        RuleGroupDefinitionContext definitionContext = RuleGroupDefinitionContext.getInstance(true);
-        return definitionContext.getAviatorEvaluatorInstance();
+        RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance();
+        return context.getSnapshot().getAviatorEvaluatorInstance();
     }
 
     /**
@@ -43,7 +43,7 @@ public class RuleEngine {
      * @param expression 验证表达式
      */
     public void validate(String expression) {
-        AviatorEvaluator.validate(expression);
+        this.getAviatorEvaluatorInstance().validate(expression);
     }
 
     /**
@@ -57,18 +57,20 @@ public class RuleEngine {
         // 定义命中规则结果集
         List<RuleDefinition> result = new ArrayList<>(0);
 
-        RuleGroupDefinitionContext definitionContext = RuleGroupDefinitionContext.getInstance(true);
-        AviatorEvaluatorInstance aviatorEvaluatorInstance = definitionContext.getAviatorEvaluatorInstance();
-        RuleGroupDefinition ruleGroupDefinition = definitionContext.getRuleGroupDefinition(ruleGroupName);
+        RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance();
+        RuleGroupDefinitionSnapshot snapshot = context.getSnapshot();
+
+        AviatorEvaluatorInstance aviatorEvaluatorInstance = snapshot.getAviatorEvaluatorInstance();
+        RuleGroupDefinition ruleGroupDefinition = snapshot.getRuleGroupDefinition(ruleGroupName);
         this.logger.debug("**************** 执行规则组：{} ****************", ruleGroupDefinition);
 
         // 入参预处理
-        List<RuleParamDefinition> ruleParamDefinitions = definitionContext.getRuleParamDefinitions(ruleGroupName);
+        List<RuleParamDefinition> ruleParamDefinitions = snapshot.getRuleParamDefinitions(ruleGroupName);
         Map<String, Object> paramContext = this.initParamContext(aviatorEvaluatorInstance, param, ruleParamDefinitions);
         this.logger.debug("******** 规则入参：{}", paramContext);
 
         // global范围外部数据存储
-        ConcurrentHashMap<String, Object> globalScopeData = definitionContext.getGlobalScopeData(ruleGroupName);
+        ConcurrentHashMap<String, Object> globalScopeData = snapshot.getGlobalScopeData(ruleGroupName);
         this.logger.debug("******** 规则global范围外部数据：{}", globalScopeData);
 
         // 黑白名单过滤
@@ -79,9 +81,9 @@ public class RuleEngine {
 
         // 初始化元数据
         paramContext.put(InnerConstant.META_HIT_RESULT, result);
-        paramContext.put(InnerConstant.META_EXIT_FLAG, false);
+        paramContext.put(InnerConstant.META_EXIT_FLAG, new AtomicBoolean(false));
 
-        List<RuleDefinition> ruleDefinitions = definitionContext.getRuleDefinitions(ruleGroupName);
+        List<RuleDefinition> ruleDefinitions = snapshot.getRuleDefinitions(ruleGroupName);
         RuleDefinition theOne = null;
 
         // 规则集合判断
@@ -110,7 +112,8 @@ public class RuleEngine {
                     }
                     break;
                 case customize:
-                    if ((boolean) paramContext.get(InnerConstant.META_EXIT_FLAG)) {
+                    AtomicBoolean metaExitFlag = (AtomicBoolean) paramContext.get(InnerConstant.META_EXIT_FLAG);
+                    if (metaExitFlag.get()) {
                         break outerLoop;
                     }
                     break;

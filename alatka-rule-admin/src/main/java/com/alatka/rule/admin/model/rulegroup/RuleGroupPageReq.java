@@ -1,6 +1,6 @@
 package com.alatka.rule.admin.model.rulegroup;
 
-import com.alatka.rule.admin.model.PageReqMessage;
+import com.alatka.common.admin.model.PageReqMessage;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "规则组请求")

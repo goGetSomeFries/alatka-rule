@@ -1,6 +1,6 @@
 package com.alatka.rule.admin.model.rule;
 
-import com.alatka.rule.admin.model.PageReqMessage;
+import com.alatka.common.admin.model.PageReqMessage;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import javax.validation.constraints.NotEmpty;

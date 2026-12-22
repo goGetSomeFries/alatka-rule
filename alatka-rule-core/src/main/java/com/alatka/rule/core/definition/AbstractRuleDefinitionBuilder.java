@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
  */
 public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinitionBuilder {
 
+    protected static final String PREFIX_CLASSPATH = "classpath:";
+    protected static final String PREFIX_FILE_PATH = "file:";
+
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
@@ -208,7 +211,8 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
                         String name = this.getValueWithMapOrThrow(map, "name");
                         boolean enabled = this.getValueWithMap(map, "enabled", true);
                         String path = this.getValueWithMap(map, "path");
-                        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : FileUtil.getFileContent(path);
+                        String expression = path == null ?
+                                this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
 
                         RuleParamDefinition definition = new RuleParamDefinition();
                         definition.setId(id);
@@ -357,7 +361,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     private RuleUnitDefinition doBuildRuleUnitDefinition(Map<String, Object> map) {
         boolean enabled = this.getValueWithMap(map, "enabled", true);
         String path = this.getValueWithMap(map, "path");
-        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : FileUtil.getFileContent(path);
+        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
         String dataSource = this.getValueWithMap(map, "dataSource");
         RuleDataSourceDefinition dataSrouceRef = null;
         if (dataSource != null) {
@@ -374,6 +378,12 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
         ruleUnitDefinition.setDataSourceRef(dataSrouceRef);
         ruleUnitDefinition.setExpression(expression);
         return ruleUnitDefinition;
+    }
+
+    private String getFileContent(String path) {
+        String name = path.startsWith(PREFIX_FILE_PATH) ? path.substring(PREFIX_FILE_PATH.length()) :
+                path.startsWith(PREFIX_CLASSPATH) ? path.substring(PREFIX_CLASSPATH.length()) : path;
+        return FileUtil.getFileContent(name, !path.startsWith(PREFIX_FILE_PATH));
     }
 
     @SuppressWarnings("unchecked")

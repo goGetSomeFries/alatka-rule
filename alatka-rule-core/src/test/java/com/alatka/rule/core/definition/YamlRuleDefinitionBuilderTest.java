@@ -97,7 +97,7 @@ public class YamlRuleDefinitionBuilderTest {
         String classpath = "risk";
         YamlRuleDefinitionBuilder builder = new YamlRuleDefinitionBuilder(classpath);
         ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("classpath"), builder));
+        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("pathExpression"), builder));
     }
 
     @Test

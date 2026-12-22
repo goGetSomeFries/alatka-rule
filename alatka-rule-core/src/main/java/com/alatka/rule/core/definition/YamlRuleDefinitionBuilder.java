@@ -20,8 +20,8 @@ public class YamlRuleDefinitionBuilder extends FileRuleDefinitionBuilder {
     public YamlRuleDefinitionBuilder() {
     }
 
-    public YamlRuleDefinitionBuilder(String classpath) {
-        super(classpath);
+    public YamlRuleDefinitionBuilder(String pathExpression) {
+        super(pathExpression);
     }
 
     @Override

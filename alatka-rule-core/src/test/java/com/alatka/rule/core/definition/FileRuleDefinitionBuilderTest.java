@@ -80,7 +80,7 @@ public class FileRuleDefinitionBuilderTest {
         List<FileWrapper> list = Stream.of(path1, path2).collect(Collectors.toList());
 
         MockedStatic<FileUtil> mockedStatic = Mockito.mockStatic(FileUtil.class);
-        mockedStatic.when(() -> FileUtil.getFilesContent(Mockito.anyString(), Mockito.anyString())).thenReturn(list);
+        mockedStatic.when(() -> FileUtil.getClasspathFilesContent(Mockito.anyString(), Mockito.anyString(), Mockito.any(ClassLoader.class))).thenReturn(list);
 
         Assertions.assertEquals(4, builder.getSources().size());
         mockedStatic.close();

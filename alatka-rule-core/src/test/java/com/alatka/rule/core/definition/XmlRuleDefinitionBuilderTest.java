@@ -217,7 +217,7 @@ public class XmlRuleDefinitionBuilderTest {
         String classpath = "risk";
         XmlRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder(classpath);
         ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("classpath"), builder));
+        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("pathExpression"), builder));
     }
 
     @Test

@@ -21,7 +21,7 @@ public abstract class FileRuleDefinitionBuilder extends AbstractRuleDefinitionBu
 
     private static final String SUFFIX = ".rule";
 
-    private final String classpath;
+    private final String pathExpression;
 
     protected Map<String, Object> rootModel;
 
@@ -29,14 +29,25 @@ public abstract class FileRuleDefinitionBuilder extends AbstractRuleDefinitionBu
         this("");
     }
 
-    public FileRuleDefinitionBuilder(String classpath) {
-        this.classpath = classpath;
+    public FileRuleDefinitionBuilder(String pathExpression) {
+        this.pathExpression = pathExpression;
     }
 
     @Override
     protected List<FileWrapper> getSources() {
         return Arrays.stream(suffix())
-                .flatMap(suffix -> FileUtil.getFilesContent(this.classpath, SUFFIX + suffix).stream())
+                .flatMap(fileSuffix -> {
+                    List<FileWrapper> list;
+                    String suffix = SUFFIX + fileSuffix;
+                    if (pathExpression.startsWith(PREFIX_FILE_PATH)) {
+                        list = FileUtil.getFileSystemFilesContent(pathExpression.substring(PREFIX_FILE_PATH.length()), suffix);
+                    } else {
+                        String classpath = pathExpression.startsWith(PREFIX_CLASSPATH) ?
+                                pathExpression.substring(PREFIX_CLASSPATH.length()) : pathExpression;
+                        list = FileUtil.getClasspathFilesContent(classpath, suffix, this.getClass().getClassLoader());
+                    }
+                    return list.stream();
+                })
                 .collect(Collectors.toList());
     }
 

@@ -17,8 +17,9 @@ public class XmlRuleDefinitionBuilderTest {
     @DisplayName("suffix()")
     void test01() {
         XmlRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder();
-
-        Assertions.assertEquals(".xml", builder.suffix()[0]);
+        String[] array = builder.suffix();
+        Assertions.assertEquals(1, array.length);
+        Assertions.assertEquals(".xml", array[0]);
     }
 
     @Test
@@ -44,10 +45,18 @@ public class XmlRuleDefinitionBuilderTest {
             Assertions.assertEquals(0, builder.buildRuleExtendedProperties(map).size());
         }
         {
-            Map<String, Object> extendedProperties = new HashMap<>();
-            extendedProperties.put("key", "color");
-            extendedProperties.put("value", "#000000");
-            map.put("extended", extendedProperties);
+            Map<String, Object> extended = new HashMap<>();
+            extended.put("key", "color");
+            map.put("extended", extended);
+
+            IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> builder.buildRuleExtendedProperties(map));
+            Assertions.assertEquals("No such key: value", exception.getMessage());
+        }
+        {
+            Map<String, Object> extended = new HashMap<>();
+            extended.put("key", "color");
+            extended.put("value", "#000000");
+            map.put("extended", extended);
 
             Map<String, Object> result = builder.buildRuleExtendedProperties(map);
             Assertions.assertEquals(1, result.size());
@@ -240,7 +249,7 @@ public class XmlRuleDefinitionBuilderTest {
     void test13() {
         XmlRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder();
         Map<String, Object> map = new HashMap<>();
-        Assertions.assertThrows(IllegalArgumentException.class, () -> builder.getValueWithMapOrThrow(map, "none"), "No such key: none");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> builder.getValueWithMapOrThrow(map, "none"));
 
         map.put("key1", "value1");
         Assertions.assertEquals("value1", builder.getValueWithMapOrThrow(map, "key1"));

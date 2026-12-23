@@ -17,8 +17,17 @@ import java.util.Map;
 public class DatabaseExternalDataSourceTest {
 
     @Test
-    @DisplayName("type()")
+    @DisplayName("构造器")
     void test01() {
+        DataSource dataSource = Mockito.mock(DataSource.class);
+        Assertions.assertDoesNotThrow(() -> new DatabaseExternalDataSource(dataSource));
+        NamedParameterJdbcTemplate jdbcTemplate = Mockito.mock(NamedParameterJdbcTemplate.class);
+        Assertions.assertDoesNotThrow(() -> new DatabaseExternalDataSource(jdbcTemplate));
+    }
+
+    @Test
+    @DisplayName("type()")
+    void test02() {
         DataSource dataSource = Mockito.spy(DataSource.class);
         ExternalDataSource externalDataSource = new DatabaseExternalDataSource(dataSource);
         Assertions.assertSame(RuleDataSourceDefinition.Type.database, externalDataSource.type());
@@ -26,7 +35,7 @@ public class DatabaseExternalDataSourceTest {
 
     @Test
     @DisplayName("doBuildContext()")
-    void test02() {
+    void test03() {
         NamedParameterJdbcTemplate jdbcTemplate = Mockito.mock(NamedParameterJdbcTemplate.class);
         Mockito.when(jdbcTemplate.queryForList(Mockito.anyString(), Mockito.anyMap())).thenReturn(Collections.EMPTY_LIST);
         Mockito.when(jdbcTemplate.query(Mockito.anyString(), Mockito.anyMap(), Mockito.any(RowMapper.class))).thenReturn(Collections.singletonList("123"));
@@ -35,16 +44,20 @@ public class DatabaseExternalDataSourceTest {
         DatabaseExternalDataSource externalDataSource = new DatabaseExternalDataSource(jdbcTemplate);
 
         Map<String, String> config = new HashMap<>();
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "sql is required");
+        IllegalArgumentException exception1 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("sql is required", exception1.getMessage());
 
         config.put("sql", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "sql is required");
+        IllegalArgumentException exception2 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("sql is required", exception2.getMessage());
 
-        config.put("sql", "testing");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "resultType is required");
+        config.put("sql", "select * from abc");
+        IllegalArgumentException exception3 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("resultType is required", exception3.getMessage());
 
         config.put("resultType", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "resultType is required");
+        IllegalArgumentException exception4 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("resultType is required", exception4.getMessage());
 
         config.put("resultType", "list");
         Assertions.assertInstanceOf(List.class, externalDataSource.doBuildContext(config, Collections.EMPTY_MAP));

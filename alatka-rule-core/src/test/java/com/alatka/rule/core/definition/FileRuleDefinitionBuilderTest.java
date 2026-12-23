@@ -72,6 +72,38 @@ public class FileRuleDefinitionBuilderTest {
     @Test
     @DisplayName("getSources()")
     void test04() {
+        FileWrapper fileWrapper1 = Mockito.mock(FileWrapper.class);
+        FileWrapper fileWrapper2 = Mockito.mock(FileWrapper.class);
+
+        MockedStatic<FileUtil> mockedStatic = Mockito.mockStatic(FileUtil.class);
+        mockedStatic.when(() -> FileUtil.getFileSystemFilesContent(Mockito.anyString(), Mockito.anyString())).thenReturn(Collections.singletonList(fileWrapper1));
+        mockedStatic.when(() -> FileUtil.getClasspathFilesContent(Mockito.anyString(), Mockito.anyString(), Mockito.any(ClassLoader.class))).thenReturn(Collections.singletonList(fileWrapper2));
+
+        {
+            FileRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder("file:/xxx/yyy");
+            List<FileWrapper> sources = builder.getSources();
+            Assertions.assertEquals(1, sources.size());
+            Assertions.assertSame(fileWrapper1, sources.get(0));
+        }
+        {
+            FileRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder("classpath:META-INF");
+            List<FileWrapper> sources = builder.getSources();
+            Assertions.assertEquals(1, sources.size());
+            Assertions.assertSame(fileWrapper2, sources.get(0));
+        }
+        {
+            FileRuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder("META-INF");
+            List<FileWrapper> sources = builder.getSources();
+            Assertions.assertEquals(1, sources.size());
+            Assertions.assertSame(fileWrapper2, sources.get(0));
+        }
+
+        mockedStatic.close();
+    }
+
+    @Test
+    @DisplayName("getSources()")
+    void test05() {
         FileRuleDefinitionBuilder builder = Mockito.spy(FileRuleDefinitionBuilder.class);
         Mockito.when(builder.suffix()).thenReturn(new String[]{"yaml", "yml"});
 

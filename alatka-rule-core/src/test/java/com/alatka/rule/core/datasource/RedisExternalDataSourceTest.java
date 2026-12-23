@@ -15,9 +15,10 @@ import java.util.Map;
 public class RedisExternalDataSourceTest {
 
     @Test
-    @DisplayName("type()")
+    @DisplayName("constructor() type()")
     void test01() {
-        ExternalDataSource externalDataSource = new RedisExternalDataSource(null);
+        RedisTemplate redisTemplate = Mockito.mock(RedisTemplate.class);
+        ExternalDataSource externalDataSource = new RedisExternalDataSource(redisTemplate);
         Assertions.assertSame(RuleDataSourceDefinition.Type.redis, externalDataSource.type());
     }
 
@@ -40,16 +41,20 @@ public class RedisExternalDataSourceTest {
         RedisExternalDataSource externalDataSource = new RedisExternalDataSource(redisTemplate);
 
         Map<String, String> config = new HashMap<>();
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "type is required");
+        IllegalArgumentException exception1 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("type is required", exception1.getMessage());
 
         config.put("type", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "type is required");
+        IllegalArgumentException exception2 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("type is required", exception2.getMessage());
 
         config.put("type", "list");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "key is required");
+        IllegalArgumentException exception3 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("key is required", exception3.getMessage());
 
         config.put("key", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "key is required");
+        IllegalArgumentException exception4 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("key is required", exception4.getMessage());
 
         config.put("key", "xxxx");
         Assertions.assertInstanceOf(List.class, externalDataSource.doBuildContext(config, null));
@@ -58,10 +63,12 @@ public class RedisExternalDataSourceTest {
         Assertions.assertEquals("1234", externalDataSource.doBuildContext(config, null));
 
         config.put("type", "hash");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "hashKey is required");
+        IllegalArgumentException exception5 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("hashKey is required", exception5.getMessage());
 
         config.put("hashKey", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "hashKey is required");
+        IllegalArgumentException exception6 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("hashKey is required", exception6.getMessage());
 
         config.put("hashKey", "v_card");
         Assertions.assertNull(externalDataSource.doBuildContext(config, Collections.emptyMap()));
@@ -69,10 +76,12 @@ public class RedisExternalDataSourceTest {
         Assertions.assertEquals("AAAAAA", externalDataSource.doBuildContext(config, Collections.singletonMap("v_card", "testing")));
 
         config.put("type", "set");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "setValue is required");
+        IllegalArgumentException exception7 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("setValue is required", exception7.getMessage());
 
         config.put("setValue", "");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null), "setValue is required");
+        IllegalArgumentException exception8 = Assertions.assertThrows(IllegalArgumentException.class, () -> externalDataSource.doBuildContext(config, null));
+        Assertions.assertEquals("setValue is required", exception8.getMessage());
 
         config.put("setValue", "v_card");
         Assertions.assertNull(externalDataSource.doBuildContext(config, Collections.emptyMap()));

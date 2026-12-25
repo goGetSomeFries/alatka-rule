@@ -1,5 +1,6 @@
 package com.alatka.rule.core.context;
 
+import com.googlecode.aviator.AviatorEvaluatorInstance;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class RuleGroupDefinitionSnapshotTest {
 
@@ -16,9 +18,12 @@ public class RuleGroupDefinitionSnapshotTest {
     @DisplayName("getAviatorEvaluatorInstance()")
     void test04() {
         RuleGroupDefinitionSnapshot snapshotV1 = new RuleGroupDefinitionSnapshot();
-        Assertions.assertNotNull(snapshotV1.getAviatorEvaluatorInstance());
+        AviatorEvaluatorInstance aviatorEvaluatorInstanceV1 = snapshotV1.getAviatorEvaluatorInstance();
+        Assertions.assertNotNull(aviatorEvaluatorInstanceV1);
+        Assertions.assertNotNull(aviatorEvaluatorInstanceV1.getFunction("alatka.exit"));
+
         RuleGroupDefinitionSnapshot snapshotV2 = new RuleGroupDefinitionSnapshot();
-        Assertions.assertNotSame(snapshotV1, snapshotV2);
+        Assertions.assertNotSame(aviatorEvaluatorInstanceV1, snapshotV2.getAviatorEvaluatorInstance());
     }
 
     @Test
@@ -28,13 +33,16 @@ public class RuleGroupDefinitionSnapshotTest {
         List<RuleDefinition> list = new ArrayList<>(0);
         RuleGroupDefinition ruleGroupDefinition = new RuleGroupDefinition("1");
         snapshot.initRuleDefinitions(ruleGroupDefinition, list);
-        Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.initRuleDefinitions(new RuleGroupDefinition("1"), Collections.EMPTY_LIST), new RuleGroupDefinition("1") + " already exists");
+        IllegalArgumentException exception1 = Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.initRuleDefinitions(new RuleGroupDefinition("1"), Collections.EMPTY_LIST));
+        Assertions.assertEquals(new RuleGroupDefinition("1") + " already exists", exception1.getMessage());
 
         Assertions.assertSame(list, snapshot.getRuleDefinitions("1"));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleDefinitions("2"), "2 not exists");
+        IllegalArgumentException exception2 = Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleDefinitions("2"));
+        Assertions.assertEquals("2 not exists", exception2.getMessage());
 
         Assertions.assertSame(ruleGroupDefinition, snapshot.getRuleGroupDefinition("1"));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleDefinitions("2"), "2 not exists");
+        IllegalArgumentException exception3 = Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleGroupDefinition("2"));
+        Assertions.assertEquals("2 not exists", exception3.getMessage());
     }
 
     @Test
@@ -43,10 +51,12 @@ public class RuleGroupDefinitionSnapshotTest {
         RuleGroupDefinitionSnapshot snapshot = new RuleGroupDefinitionSnapshot();
         List<RuleParamDefinition> list = new ArrayList<>(0);
         snapshot.initRuleParamDefinitions(new RuleGroupDefinition("1"), list);
-        Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.initRuleParamDefinitions(new RuleGroupDefinition("1"), Collections.EMPTY_LIST), new RuleGroupDefinition("1") + " already exists");
+        IllegalArgumentException exception1 = Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.initRuleParamDefinitions(new RuleGroupDefinition("1"), Collections.EMPTY_LIST));
+        Assertions.assertEquals(new RuleGroupDefinition("1") + " already exists", exception1.getMessage());
 
         Assertions.assertSame(list, snapshot.getRuleParamDefinitions("1"));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleParamDefinitions("2"), "2 not exists");
+        IllegalArgumentException exception2 = Assertions.assertThrows(IllegalArgumentException.class, () -> snapshot.getRuleParamDefinitions("2"));
+        Assertions.assertEquals("2 not exists", exception2.getMessage());
 
     }
 
@@ -54,14 +64,15 @@ public class RuleGroupDefinitionSnapshotTest {
     @DisplayName("getGlobalScopeData()")
     void test07() throws NoSuchFieldException, IllegalAccessException {
         RuleGroupDefinitionSnapshot snapshot = new RuleGroupDefinitionSnapshot();
+        ConcurrentHashMap<String, Object> globalScopeDataV1 = snapshot.getGlobalScopeData("1");
+        ConcurrentHashMap<String, Object> globalScopeDataV2 = snapshot.getGlobalScopeData("2");
+        Assertions.assertNotNull(globalScopeDataV1);
+        Assertions.assertNotNull(globalScopeDataV2);
+        Assertions.assertNotSame(globalScopeDataV1, globalScopeDataV2);
+
         ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        Map<String, Object> map1 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionSnapshot.class.getDeclaredField("globalScopeDataMap"), snapshot);
-        Assertions.assertEquals(0, map1.size());
-
-        snapshot.getGlobalScopeData("3");
-
-        Map<String, Object> map2 = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionSnapshot.class.getDeclaredField("globalScopeDataMap"), snapshot);
-        Assertions.assertEquals(1, map2.size());
+        Map<String, Object> globalScopeDataMap = (Map<String, Object>) reflectionMemberAccessor.get(RuleGroupDefinitionSnapshot.class.getDeclaredField("globalScopeDataMap"), snapshot);
+        Assertions.assertEquals(2, globalScopeDataMap.size());
     }
 
 }

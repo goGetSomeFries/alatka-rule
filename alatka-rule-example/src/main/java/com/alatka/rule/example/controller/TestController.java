@@ -1,6 +1,6 @@
 package com.alatka.rule.example.controller;
 
-import com.alatka.rule.admin.model.ResMessage;
+import com.alatka.common.admin.model.ResMessage;
 import com.alatka.rule.core.RuleEngine;
 import com.alatka.rule.core.definition.RuleDefinitionBuilder;
 import io.swagger.v3.oas.annotations.Operation;

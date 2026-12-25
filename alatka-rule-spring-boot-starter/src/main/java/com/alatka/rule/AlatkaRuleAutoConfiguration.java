@@ -30,8 +30,8 @@ public class AlatkaRuleAutoConfiguration {
     @Bean
     @ConditionalOnProperty(value = "alatka.rule.type", havingValue = "yaml", matchIfMissing = true)
     public RuleDefinitionBuilder yamlRuleDefinitionBuilder(AlatkaRuleProperties properties) {
-        String classpath = properties.getClasspath();
-        RuleDefinitionBuilder builder = new YamlRuleDefinitionBuilder(classpath == null ? "" : classpath);
+        String pathExpression = properties.getPathExpression();
+        RuleDefinitionBuilder builder = new YamlRuleDefinitionBuilder(pathExpression == null ? "" : pathExpression);
         builder.build(properties.getGroups());
         return builder;
     }
@@ -39,8 +39,8 @@ public class AlatkaRuleAutoConfiguration {
     @Bean
     @ConditionalOnProperty(value = "alatka.rule.type", havingValue = "xml")
     public RuleDefinitionBuilder xmlRuleDefinitionBuilder(AlatkaRuleProperties properties) {
-        String classpath = properties.getClasspath();
-        RuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder(classpath == null ? "" : classpath);
+        String pathExpression = properties.getPathExpression();
+        RuleDefinitionBuilder builder = new XmlRuleDefinitionBuilder(pathExpression == null ? "" : pathExpression);
         builder.build(properties.getGroups());
         return builder;
     }

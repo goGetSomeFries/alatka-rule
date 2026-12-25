@@ -2,12 +2,11 @@ package com.alatka.rule.core.util;
 
 import com.alatka.rule.core.support.FileWrapper;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
 import java.nio.file.*;
 import java.util.Collections;
 import java.util.List;
@@ -21,11 +20,11 @@ import java.util.stream.Stream;
  */
 public class FileUtil {
 
-    public static List<FileWrapper> getFilesContent(String classpath, String suffix) {
-        return getFilesContent(classpath, suffix, FileUtil.class.getClassLoader());
+    public static List<FileWrapper> getFileSystemFilesContent(String path, String suffix) {
+        return buildFilesContent(Paths.get(path), suffix);
     }
 
-    public static List<FileWrapper> getFilesContent(String classpath, String suffix, ClassLoader classLoader) {
+    public static List<FileWrapper> getClasspathFilesContent(String classpath, String suffix, ClassLoader classLoader) {
         URL url = classLoader.getResource(classpath);
         if (url == null) {
             throw new IllegalArgumentException("can not find classpath: " + classpath);
@@ -51,7 +50,7 @@ public class FileUtil {
         }
     }
 
-    private static List<FileWrapper> buildFilesContent(Path path, String suffix) throws IOException {
+    private static List<FileWrapper> buildFilesContent(Path path, String suffix) {
         try (Stream<Path> stream = Files.list(path)) {
             return stream.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith(suffix))
@@ -63,16 +62,15 @@ public class FileUtil {
                         }
                     })
                     .collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    public static String getFileContent(String classpath) {
-        return getFileContent(classpath, FileUtil.class.getClassLoader());
-    }
-
-    public static String getFileContent(String file, ClassLoader classLoader) {
-        try (InputStream inputStream = classLoader.getResourceAsStream(file);
-             InputStreamReader reader = new InputStreamReader(inputStream);
+    public static String getFileContent(String name, boolean classpath) {
+        try (InputStream inputStream = classpath ?
+                FileUtil.class.getClassLoader().getResourceAsStream(name) : new FileInputStream(name);
+             InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
              BufferedReader bufferedReader = new BufferedReader(reader)) {
 
             StringBuilder sb = new StringBuilder();

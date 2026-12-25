@@ -25,7 +25,7 @@ public class ExternalDataSourceFactoryTest {
     @DisplayName("init()")
     void test02() {
         ExternalDataSourceFactory instance = ExternalDataSourceFactory.getInstance();
-        Assertions.assertThrows(IllegalArgumentException.class, () -> instance.init(new DefaultExternalDataSource()), "No DataSourceBuilder found for type " + RuleDataSourceDefinition.Type.current);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> instance.init(new DefaultExternalDataSource()));
         DataSource dataSource = Mockito.mock(DataSource.class);
         Assertions.assertDoesNotThrow(() -> instance.init(new DatabaseExternalDataSource(dataSource)));
     }
@@ -40,17 +40,17 @@ public class ExternalDataSourceFactoryTest {
 
     @Test
     @DisplayName("getExternalDataSource()")
-    void test04() throws IllegalAccessException, NoSuchFieldException {
-        Map<RuleDataSourceDefinition.Type, ExternalDataSource> externalDataSourceMap = Mockito.spy(Map.class);
+    void test04() throws NoSuchFieldException, IllegalAccessException {
+        ExternalDataSourceFactory instance = ExternalDataSourceFactory.getInstance();
+        ReflectionMemberAccessor accessor = new ReflectionMemberAccessor();
+        Map<RuleDataSourceDefinition.Type, ExternalDataSource> externalDataSourceMap =
+                (Map<RuleDataSourceDefinition.Type, ExternalDataSource>) accessor.get(ExternalDataSourceFactory.class.getDeclaredField("externalDataSourceMap"), instance);
+        externalDataSourceMap.clear();
         DefaultExternalDataSource externalDataSource = new DefaultExternalDataSource();
-        Mockito.when(externalDataSourceMap.get(Mockito.any())).thenReturn(null).thenReturn(externalDataSource);
+        instance.init(externalDataSource);
 
-        ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        reflectionMemberAccessor.set(ExternalDataSourceFactory.class.getDeclaredField("externalDataSourceMap"), ExternalDataSourceFactory.getInstance(), externalDataSourceMap);
-
-        Assertions.assertThrows(IllegalArgumentException.class, () -> ExternalDataSourceFactory.getInstance().getExternalDataSource(RuleDataSourceDefinition.Type.database), "No DataSourceBuilder found for type " + RuleDataSourceDefinition.Type.database);
-        Assertions.assertSame(externalDataSource, ExternalDataSourceFactory.getInstance().getExternalDataSource(RuleDataSourceDefinition.Type.database));
-
+        Assertions.assertThrows(IllegalArgumentException.class, () -> instance.getExternalDataSource(RuleDataSourceDefinition.Type.database));
+        Assertions.assertSame(externalDataSource, instance.getExternalDataSource(RuleDataSourceDefinition.Type.current));
     }
 
 }

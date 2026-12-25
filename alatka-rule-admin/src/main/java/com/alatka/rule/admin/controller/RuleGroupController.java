@@ -1,7 +1,7 @@
 package com.alatka.rule.admin.controller;
 
-import com.alatka.rule.admin.model.PageResMessage;
-import com.alatka.rule.admin.model.ResMessage;
+import com.alatka.common.admin.model.PageResMessage;
+import com.alatka.common.admin.model.ResMessage;
 import com.alatka.rule.admin.model.rulegroup.RuleGroupPageReq;
 import com.alatka.rule.admin.model.rulegroup.RuleGroupReq;
 import com.alatka.rule.admin.model.rulegroup.RuleGroupRes;

@@ -19,8 +19,8 @@ public class XmlRuleDefinitionBuilder extends FileRuleDefinitionBuilder {
     public XmlRuleDefinitionBuilder() {
     }
 
-    public XmlRuleDefinitionBuilder(String classpath) {
-        super(classpath);
+    public XmlRuleDefinitionBuilder(String pathExpression) {
+        super(pathExpression);
     }
 
     @Override

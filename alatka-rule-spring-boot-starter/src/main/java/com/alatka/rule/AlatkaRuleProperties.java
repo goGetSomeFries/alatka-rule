@@ -1,5 +1,6 @@
 package com.alatka.rule;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "alatka.rule")
@@ -9,7 +10,8 @@ public class AlatkaRuleProperties {
 
     private Type type;
 
-    private String classpath;
+    @JsonAlias({"classpath"})
+    private String pathExpression;
 
     private String[] groups = new String[0];
 
@@ -33,12 +35,12 @@ public class AlatkaRuleProperties {
         this.type = type;
     }
 
-    public String getClasspath() {
-        return classpath;
+    public String getPathExpression() {
+        return pathExpression;
     }
 
-    public void setClasspath(String classpath) {
-        this.classpath = classpath;
+    public void setPathExpression(String pathExpression) {
+        this.pathExpression = pathExpression;
     }
 
     public String[] getGroups() {

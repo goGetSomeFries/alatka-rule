@@ -1,7 +1,7 @@
 package com.alatka.rule.admin.controller;
 
-import com.alatka.rule.admin.model.PageResMessage;
-import com.alatka.rule.admin.model.ResMessage;
+import com.alatka.common.admin.model.PageResMessage;
+import com.alatka.common.admin.model.ResMessage;
 import com.alatka.rule.admin.model.rule.RuleBuildReq;
 import com.alatka.rule.admin.model.rule.RulePageReq;
 import com.alatka.rule.admin.model.rule.RuleReq;
@@ -42,7 +42,7 @@ public class RuleController {
     @Parameter(name = "ruleId", description = "规则ID", required = true)
     @PutMapping("/test/{ruleGroup}/{ruleId}")
     public ResMessage<String> localTest(@PathVariable String ruleGroup, @PathVariable Long ruleId,
-                                   @Valid @RequestBody Map<String, Object> params) {
+                                        @Valid @RequestBody Map<String, Object> params) {
         return ResMessage.success(ruleService.localTest(ruleGroup, ruleId, params));
     }
 

@@ -27,8 +27,7 @@ public class ExitFunctionTest {
         ExitFunction function = new ExitFunction();
         Map<String, Object> env = new HashMap<>();
 
-        Assertions.assertThrows(IllegalArgumentException.class,
-                () -> function.call(env, new AviatorDouble(10)), "Argument must be boolean");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> function.call(env, new AviatorDouble(10)));
         env.put(InnerConstant.META_EXIT_FLAG, new AtomicBoolean(false));
         AviatorObject call1 = function.call(env, AviatorBoolean.TRUE);
         Assertions.assertEquals(AviatorBoolean.TRUE, call1);

@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
  */
 public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinitionBuilder {
 
+    protected static final String PREFIX_CLASSPATH = "classpath:";
+    protected static final String PREFIX_FILE_PATH = "file:";
+
     protected final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
@@ -203,25 +206,34 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
         try {
             List<Map<String, Object>> list = this.doBuildRuleParamDefinitions(ruleGroupDefinition);
             return list.stream()
-                    .map(map -> {
-                        String id = this.getValueWithMapOrThrow(map, "id");
-                        String name = this.getValueWithMapOrThrow(map, "name");
-                        boolean enabled = this.getValueWithMap(map, "enabled", true);
-                        String path = this.getValueWithMap(map, "path");
-                        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : FileUtil.getFileContent(path);
-
-                        RuleParamDefinition definition = new RuleParamDefinition();
-                        definition.setId(id);
-                        definition.setName(name);
-                        definition.setEnabled(enabled);
-                        definition.setExpression(expression);
-                        return definition;
-                    })
+                    .map(this::buildRuleParamDefinition)
                     .filter(RuleParamDefinition::isEnabled)
                     .collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException("build RuleParamDefinitions failed, " + ruleGroupDefinition, e);
         }
+    }
+
+    /**
+     * 解析为{@link RuleParamDefinition}规则
+     *
+     * @param map 配置源的映射
+     * @return {@link RuleParamDefinition}
+     */
+    private RuleParamDefinition buildRuleParamDefinition(Map<String, Object> map) {
+        String id = this.getValueWithMapOrThrow(map, "id");
+        String name = this.getValueWithMapOrThrow(map, "name");
+        boolean enabled = this.getValueWithMap(map, "enabled", true);
+        String path = this.getValueWithMap(map, "path");
+        String expression = path == null ?
+                this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
+
+        RuleParamDefinition definition = new RuleParamDefinition();
+        definition.setId(id);
+        definition.setName(name);
+        definition.setEnabled(enabled);
+        definition.setExpression(expression);
+        return definition;
     }
 
     /**
@@ -357,7 +369,7 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
     private RuleUnitDefinition doBuildRuleUnitDefinition(Map<String, Object> map) {
         boolean enabled = this.getValueWithMap(map, "enabled", true);
         String path = this.getValueWithMap(map, "path");
-        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : FileUtil.getFileContent(path);
+        String expression = path == null ? this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
         String dataSource = this.getValueWithMap(map, "dataSource");
         RuleDataSourceDefinition dataSrouceRef = null;
         if (dataSource != null) {
@@ -374,6 +386,12 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
         ruleUnitDefinition.setDataSourceRef(dataSrouceRef);
         ruleUnitDefinition.setExpression(expression);
         return ruleUnitDefinition;
+    }
+
+    private String getFileContent(String path) {
+        String name = path.startsWith(PREFIX_FILE_PATH) ? path.substring(PREFIX_FILE_PATH.length()) :
+                path.startsWith(PREFIX_CLASSPATH) ? path.substring(PREFIX_CLASSPATH.length()) : path;
+        return FileUtil.getFileContent(name, !path.startsWith(PREFIX_FILE_PATH));
     }
 
     @SuppressWarnings("unchecked")

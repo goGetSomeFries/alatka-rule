@@ -20,8 +20,10 @@ public class YamlRuleDefinitionBuilderTest {
     void test01() {
         YamlRuleDefinitionBuilder builder = new YamlRuleDefinitionBuilder();
 
-        Assertions.assertEquals(".yaml", builder.suffix()[0]);
-        Assertions.assertEquals(".yml", builder.suffix()[1]);
+        String[] array = builder.suffix();
+        Assertions.assertEquals(2, array.length);
+        Assertions.assertEquals(".yaml", array[0]);
+        Assertions.assertEquals(".yml", array[1]);
     }
 
     @Test
@@ -97,7 +99,7 @@ public class YamlRuleDefinitionBuilderTest {
         String classpath = "risk";
         YamlRuleDefinitionBuilder builder = new YamlRuleDefinitionBuilder(classpath);
         ReflectionMemberAccessor reflectionMemberAccessor = new ReflectionMemberAccessor();
-        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("classpath"), builder));
+        Assertions.assertEquals(classpath, reflectionMemberAccessor.get(FileRuleDefinitionBuilder.class.getDeclaredField("pathExpression"), builder));
     }
 
     @Test

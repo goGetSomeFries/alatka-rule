@@ -14,7 +14,7 @@ public class FileWrapperTest {
         FileWrapper fileWrapper = new FileWrapper(bytes, name);
 
         Assertions.assertEquals(name, fileWrapper.getName());
-        Assertions.assertArrayEquals(bytes, fileWrapper.getContent());
+        Assertions.assertSame(bytes, fileWrapper.getContent());
 
     }
 }

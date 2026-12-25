@@ -19,11 +19,15 @@ public class RuleGroupDefinitionContextTest {
     }
 
     @Test
+    @DisplayName("setSnapshot() getSnapshot() toggle()")
     void test02() {
         RuleGroupDefinitionContext context = RuleGroupDefinitionContext.getInstance();
         RuleGroupDefinitionSnapshot snapshotV1 = new RuleGroupDefinitionSnapshot();
         context.setSnapshot(snapshotV1);
         Assertions.assertSame(snapshotV1, context.getSnapshot());
+
+        IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> context.toggle());
+        Assertions.assertEquals("不存在可回退的规则版本", exception.getMessage());
 
         RuleGroupDefinitionSnapshot snapshotV2 = new RuleGroupDefinitionSnapshot();
         context.setSnapshot(snapshotV2);

@@ -206,26 +206,34 @@ public abstract class AbstractRuleDefinitionBuilder<T> implements RuleDefinition
         try {
             List<Map<String, Object>> list = this.doBuildRuleParamDefinitions(ruleGroupDefinition);
             return list.stream()
-                    .map(map -> {
-                        String id = this.getValueWithMapOrThrow(map, "id");
-                        String name = this.getValueWithMapOrThrow(map, "name");
-                        boolean enabled = this.getValueWithMap(map, "enabled", true);
-                        String path = this.getValueWithMap(map, "path");
-                        String expression = path == null ?
-                                this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
-
-                        RuleParamDefinition definition = new RuleParamDefinition();
-                        definition.setId(id);
-                        definition.setName(name);
-                        definition.setEnabled(enabled);
-                        definition.setExpression(expression);
-                        return definition;
-                    })
+                    .map(this::buildRuleParamDefinition)
                     .filter(RuleParamDefinition::isEnabled)
                     .collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException("build RuleParamDefinitions failed, " + ruleGroupDefinition, e);
         }
+    }
+
+    /**
+     * 解析为{@link RuleParamDefinition}规则
+     *
+     * @param map 配置源的映射
+     * @return {@link RuleParamDefinition}
+     */
+    private RuleParamDefinition buildRuleParamDefinition(Map<String, Object> map) {
+        String id = this.getValueWithMapOrThrow(map, "id");
+        String name = this.getValueWithMapOrThrow(map, "name");
+        boolean enabled = this.getValueWithMap(map, "enabled", true);
+        String path = this.getValueWithMap(map, "path");
+        String expression = path == null ?
+                this.getValueWithMapOrThrow(map, "expression") : this.getFileContent(path);
+
+        RuleParamDefinition definition = new RuleParamDefinition();
+        definition.setId(id);
+        definition.setName(name);
+        definition.setEnabled(enabled);
+        definition.setExpression(expression);
+        return definition;
     }
 
     /**

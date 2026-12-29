@@ -19,6 +19,12 @@
             <groupId>com.alatka.rule</groupId>
             <artifactId>alatka-rule-core</artifactId>
         </dependency>
+        <!-- Controller 相关 -->
+        <dependency>
+            <groupId>com.alatka</groupId>
+            <artifactId>alatka-admin-common</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- jdbc作为外部数据源使用 -->
         <dependency>
             <groupId>org.springframework</groupId>

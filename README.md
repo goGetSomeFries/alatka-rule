@@ -5,16 +5,17 @@
 
 > [AviatorScript](https://github.com/killme2008/aviatorscript) 是一种高性能、轻量级的Java语言实现的表达式计算引擎，它允许在运行时动态执行字符串形式的表达式。
 
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat&logo=mit&logoColor=white)](LICENSE)
 [![JDK](https://img.shields.io/badge/JDK-17+-orange?style=flat)]()
-[![Version](https://img.shields.io/badge/version-2.24.0--jdk17-brightgreen?style=flat)](https://github.com/goGetSomeFries/alatka-rule/releases/tag/v2.24.0-jdk17)
+[![Version](https://img.shields.io/badge/version-2.25.0--jdk17-brightgreen?style=flat)](https://github.com/goGetSomeFries/alatka-rule/releases/tag/v2.25.0-jdk17)
 [![Stars](https://img.shields.io/github/stars/goGetSomeFries/alatka-rule?style=flat&logo=github)](https://github.com/goGetSomeFries/alatka-rule/stargazers)
 [![Gitee Stars](https://gitee.com/asuka2001/alatka-rule/badge/star.svg?theme=dark)](https://gitee.com/asuka2001/alatka-rule/stargazers)
+[![Aliyun Repository](https://img.shields.io/badge/Maven%20Repo-阿里云制品仓库-orange?logo=alibabacloud)](https://gitee.com/asuka2001/alatka-rule/wikis/%E4%B8%89%E3%80%81%E5%9F%BA%E7%A1%80%E4%BB%8B%E7%BB%8D/1%E3%80%81maven%E5%9D%90%E6%A0%87%E5%BC%95%E5%85%A5)
+[![GitHub Packages](https://img.shields.io/badge/Maven%20Repo-Github%20Packages-2dba4e?logo=github)](https://github.com/goGetSomeFries?tab=packages&repo_name=alatka-rule)
 <br>
+[![codecov](https://codecov.io/gh/goGetSomeFries/alatka-rule/graph/badge.svg?token=R77QPXG8G4)](https://codecov.io/gh/goGetSomeFries/alatka-rule)
+[![Test Coverage](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/test-coverage.yml/badge.svg)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/test-coverage.yml)
 [![Publish Release](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release.yml/badge.svg)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release.yml)
 [![Publish Snapshot](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot.yml/badge.svg)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot.yml)
-[![Aliyun Repository](https://img.shields.io/badge/Maven%20Repository-阿里云制品仓库-orange?logo=alibabacloud)](https://gitee.com/asuka2001/alatka-rule/wikis/%E4%B8%89%E3%80%81%E5%9F%BA%E7%A1%80%E4%BB%8B%E7%BB%8D/1%E3%80%81maven%E5%9D%90%E6%A0%87%E5%BC%95%E5%85%A5)
-[![GitHub Packages](https://img.shields.io/badge/Maven%20Repository-Github%20Packages-2dba4e?logo=github)](https://github.com/goGetSomeFries?tab=packages&repo_name=alatka-rule)
 
 ## 功能特性
 
@@ -43,7 +44,8 @@
 
 | alatka-rule    | alatka / alatka-dependencies / alatka-admin-common |
 |----------------|----------------------------------------------------|
-| `2.24.0-jdk17` | `2.0.0-jdk17`                                      |
+| `2.25.0-jdk17` | `2.2.0-jdk17`                                      |
+| `2.24.0-jdk17` | `2.0.0-jdk17`~`2.1.0-jdk17`                        |
 | `2.23.0-jdk17` | `1.90.0-jdk17`~`1.92.0-jdk17`                      |
 | `2.22.0-jdk17` | `1.85.0-jdk17`~`1.89.0-jdk17`                      |
 | `2.21.0-jdk17` | `1.81.0-jdk17`~`1.84.0-jdk17`                      |
@@ -84,7 +86,7 @@
     <dependency>
         <groupId>com.alatka.rule</groupId>
         <artifactId>alatka-rule-core</artifactId>
-        <version>2.24.0-jdk17</version>
+        <version>2.25.0-jdk17</version>
     </dependency>
 
     <!-- yaml配置方式 -->

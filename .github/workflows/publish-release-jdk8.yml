@@ -1,6 +1,8 @@
-name: Publish Snapshot
+name: Publish Release
 
 on:
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 jobs:
@@ -28,20 +30,19 @@ jobs:
           mvn-repositories: github:https://maven.pkg.github.com/goGetSomeFries/alatka:true
           settings-path: ${{ github.workspace }}
 
-      - name: Validate Snapshot Version
+      - name: Validate Release Version
         run: |
           VERSION=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout -s "$GITHUB_WORKSPACE"/settings.xml)
-          if [[ "$VERSION" != *-SNAPSHOT ]]; then
-            echo "::error::Cannot publish a NON-SNAPSHOT version as Snapshot"
+          if [[ "$VERSION" == *-SNAPSHOT ]]; then
+            echo "::error::Cannot publish a SNAPSHOT version as Release"
             exit 1
           fi
-          echo "Publishing snapshot version: $VERSION"
-
+          echo "Publishing release version: $VERSION"
       - name: Test with Maven
-        run: mvn -B test -s "$GITHUB_WORKSPACE"/settings.xml
+        run: mvn -B test -Djacoco.skip=true -s "$GITHUB_WORKSPACE"/settings.xml
 
       - name: Publish to GitHub Packages
         run: mvn -B deploy -DskipTests -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/goGetSomeFries/alatka-rule -s "$GITHUB_WORKSPACE"/settings.xml
 
       - name: Publish to Aliyun Packages
-        run: mvn -B deploy -DskipTests -DaltDeploymentRepository=rdc::default::https://packages.aliyun.com/maven/repository/2448467-snapshot-ZRLB3r/ -s "$GITHUB_WORKSPACE"/settings.xml
+        run: mvn -B deploy -DskipTests -DaltDeploymentRepository=rdc::default::https://packages.aliyun.com/maven/repository/2448467-release-d4LMO3/ -s "$GITHUB_WORKSPACE"/settings.xml

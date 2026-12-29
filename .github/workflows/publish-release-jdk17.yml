@@ -39,7 +39,7 @@ jobs:
           fi
           echo "Publishing release version: $VERSION"
       - name: Test with Maven
-        run: mvn -B test  -s "$GITHUB_WORKSPACE"/settings.xml
+        run: mvn -B test -Djacoco.skip=true -s "$GITHUB_WORKSPACE"/settings.xml
 
       - name: Publish to GitHub Packages
         run: mvn -B deploy -DskipTests -DaltDeploymentRepository=github::https://maven.pkg.github.com/goGetSomeFries/alatka-rule -s "$GITHUB_WORKSPACE"/settings.xml

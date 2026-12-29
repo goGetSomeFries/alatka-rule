@@ -1,5 +1,6 @@
 package com.alatka.rule;
 
+import com.alatka.rule.controller.RuleBuildingController;
 import com.alatka.rule.core.RuleEngine;
 import com.alatka.rule.core.datasource.DatabaseExternalDataSource;
 import com.alatka.rule.core.datasource.ExternalDataSource;
@@ -89,6 +90,17 @@ public class AlatkaRuleAutoConfiguration {
             return new RedisExternalDataSource(redisTemplate);
         }
 
+    }
+
+    @Configuration
+    @ConditionalOnClass(name = "com.alatka.common.admin.model.ResMessage")
+    @ConditionalOnProperty(value = "alatka.rule.controller.enabled", havingValue = "true", matchIfMissing = true)
+    public static class ControllerAutoConfiguration {
+
+        @Bean
+        public RuleBuildingController ruleBuildingController() {
+            return new RuleBuildingController();
+        }
     }
 
 }

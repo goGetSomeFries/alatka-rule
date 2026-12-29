@@ -12,9 +12,9 @@ public class RuleBuildReq {
     @NotEmpty
     private List<String> uris;
 
-    @Schema(description = "路径", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "类型", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotEmpty
-    private String path;
+    private String type;
 
     @Schema(description = "规则组")
     private List<String> ruleGroups;
@@ -27,12 +27,12 @@ public class RuleBuildReq {
         this.uris = uris;
     }
 
-    public String getPath() {
-        return path;
+    public String getType() {
+        return type;
     }
 
-    public void setPath(String path) {
-        this.path = path;
+    public void setType(String type) {
+        this.type = type;
     }
 
     public List<String> getRuleGroups() {

@@ -68,7 +68,7 @@ public class AlatkaRuleAutoConfiguration {
     }
 
     @Configuration
-    @ConditionalOnClass(NamedParameterJdbcTemplate.class)
+    @ConditionalOnClass(name = "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate")
     @ConditionalOnMissingBean(DatabaseExternalDataSource.class)
     public static class DatabaseExternalDataSourceAutoConfiguration {
 
@@ -80,7 +80,7 @@ public class AlatkaRuleAutoConfiguration {
     }
 
     @Configuration
-    @ConditionalOnClass(RedisTemplate.class)
+    @ConditionalOnClass(name = "org.springframework.data.redis.core.RedisTemplate")
     @ConditionalOnMissingBean(RedisExternalDataSource.class)
     public static class RedisExternalDataSourceAutoConfiguration {
 

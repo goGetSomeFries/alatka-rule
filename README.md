@@ -14,8 +14,8 @@
 <br>
 [![codecov](https://codecov.io/gh/goGetSomeFries/alatka-rule/branch/master-jdk17/graph/badge.svg?token=R77QPXG8G4)](https://codecov.io/gh/goGetSomeFries/alatka-rule)
 [![Test Coverage](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/test-coverage.yml/badge.svg?branch=master-jdk17)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/test-coverage.yml)
-[![Publish Release](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release-jdk17.yml/badge.svg?event=release)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release-jdk17.yml)
-[![Publish Snapshot](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot-jdk17.yml/badge.svg)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot-jdk17.yml)
+[![Publish Release](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release.yml/badge.svg?event=release)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-release.yml)
+[![Publish Snapshot](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot.yml/badge.svg)](https://github.com/goGetSomeFries/alatka-rule/actions/workflows/publish-snapshot.yml)
 
 ## 功能特性
 
@@ -135,7 +135,9 @@ antiFraud.rule.yaml
 // 全局执行一次
 // antiFraud.rule.yaml 文件放在 META-INF/rules 目录下
 RuleDefinitionBuilder ruleDefinitionBuilder = new YamlRuleDefinitionBuilder("META-INF/rules");
-ruleDefinitionBuilder.build();
+ruleDefinitionBuilder.
+
+build();
 ```
 
 ### 4. 执行规则
@@ -143,13 +145,17 @@ ruleDefinitionBuilder.build();
 ```java
 // 规则入参
 Map<String, Object> param = new HashMap<>();
-param.put("v_amount",2000);
+param.
+
+put("v_amount",2000);
 
 // antiFraud为 规则配置文件 antiFraud.rule.yaml 前缀
 RuleEngine ruleEngine = new RuleEngine();
 
 List<RuleDefinition> result = ruleEngine.execute("antiFraud", param);
-System.out.println(result);
+System.out.
+
+println(result);
 ```
 
 结果输出：

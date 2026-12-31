@@ -2,6 +2,7 @@ package com.alatka.rule.admin.service;
 
 
 import ch.qos.logback.classic.Logger;
+import com.alatka.common.admin.toolkit.RemoteNodeClient;
 import com.alatka.rule.admin.AutoConfiguration;
 import com.alatka.rule.admin.entity.RuleDefinition;
 import com.alatka.rule.admin.entity.RuleExtDefinition;
@@ -16,21 +17,16 @@ import com.alatka.rule.core.RuleEngine;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.task.TaskExecutor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ReflectionUtils;
-import org.springframework.web.client.RestTemplate;
 
 import javax.persistence.criteria.Predicate;
 import javax.sql.DataSource;
 import java.lang.reflect.Field;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -44,9 +40,7 @@ public class RuleService {
 
     private DataSource dataSource;
 
-    private RestTemplate restTemplate;
-
-    private TaskExecutor taskExecutor;
+    private RemoteNodeClient remoteNodeClient;
 
     private final RuleEngine ruleEngine = new RuleEngine();
 
@@ -80,23 +74,8 @@ public class RuleService {
     }
 
     public Map<String, String> build(RuleBuildReq ruleBuildReq) {
-        List<String> uriList = ruleBuildReq.getUris();
-        Map<String, String> resultMap = new ConcurrentHashMap<>(uriList.size());
-
-        CompletableFuture<Void> completableFuture = uriList.stream()
-                .map(uri -> uri.startsWith("http://") || uri.startsWith("https://") ? uri : "http://" + uri)
-                .map(uri -> uri.concat(ruleBuildReq.getPath()))
-                .map(url -> this.doBuild(url, ruleBuildReq.getRuleGroups(), resultMap))
-                .collect(Collectors.collectingAndThen(Collectors.toList(),
-                        list -> CompletableFuture.allOf(list.toArray(new CompletableFuture[0]))));
-        completableFuture.join();
-        return resultMap;
-    }
-
-    private CompletableFuture<Void> doBuild(String url, List<String> ruleGroups, Map<String, String> resultMap) {
-        return CompletableFuture.supplyAsync(() -> restTemplate.postForObject(url, ruleGroups, String.class), taskExecutor)
-                .handleAsync((result, ex) -> "ok".equalsIgnoreCase(result) ? "success" : "fail")
-                .thenAccept(result -> resultMap.put(url, result));
+        return this.remoteNodeClient.execute(ruleBuildReq.getUris(),
+                "/rule/" + ruleBuildReq.getType(), ruleBuildReq.getRuleGroups());
     }
 
     public Long create(RuleReq req) {
@@ -194,14 +173,8 @@ public class RuleService {
     }
 
     @Autowired
-    @Qualifier(AutoConfiguration.REST_TEMPLATE_NAME)
-    public void setRestTemplate(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
-
-    @Autowired
-    @Qualifier(AutoConfiguration.TASK_EXECUTOR_NAME)
-    public void setTaskExecutor(TaskExecutor taskExecutor) {
-        this.taskExecutor = taskExecutor;
+    @Qualifier(AutoConfiguration.REMOTE_NODE_CLIENT_NAME)
+    public void setRemoteNodeClient(RemoteNodeClient remoteNodeClient) {
+        this.remoteNodeClient = remoteNodeClient;
     }
 }

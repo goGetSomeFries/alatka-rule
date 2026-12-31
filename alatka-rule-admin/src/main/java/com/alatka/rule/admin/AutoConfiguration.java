@@ -1,6 +1,7 @@
 package com.alatka.rule.admin;
 
 import com.alatka.common.admin.support.DefaultAuditorAware;
+import com.alatka.common.admin.toolkit.RemoteNodeClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -21,6 +22,15 @@ import java.util.concurrent.ThreadPoolExecutor;
 @ComponentScan
 @Configuration
 public class AutoConfiguration {
+
+    public static final String REMOTE_NODE_CLIENT_NAME = "ruleRemoteNodeClient";
+
+    @Bean(REMOTE_NODE_CLIENT_NAME)
+    public RemoteNodeClient remoteNodeClient() {
+        RemoteNodeClient remoteNodeClient = new RemoteNodeClient(restTemplate());
+        remoteNodeClient.setTaskExecutor(taskExecutor());
+        return remoteNodeClient;
+    }
 
     @Value("${alatka.rule.admin.rest.connectionTimeout:5000}")
     private int connectionTimeout;
